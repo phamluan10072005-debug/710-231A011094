@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài Tập Kết Thúc Học Phần - Phạm Khắc Luân</title>
+  <style>
+    /* CSS Căn bản & Responsive */
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; line-height: 1.6; background-color: #f4f4f9; }
+    header { background: #333; color: white; text-align: center; padding: 1rem; }
+    
+    /* Menu Navigation */
+    nav { background: #444; display: flex; justify-content: center; flex-wrap: wrap; sticky: top; }
+    nav a { color: white; padding: 12px 20px; text-decoration: none; transition: 0.3s; }
+    nav a:hover { background: orange; color: black; }
+
+    .container { max-width: 1000px; margin: 20px auto; padding: 20px; background: white; shadow: 0 0 10px rgba(0,0,0,0.1); }
+    section { margin-bottom: 40px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+    h2 { color: #333; border-bottom: 2px solid orange; padding-bottom: 5px; }
+
+    /* Bài 1: Product List (Grid/Flex) */
+    .search-box { margin-bottom: 15px; padding: 8px; width: 100%; box-sizing: border-box; }
+    #product-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; list-style: none; padding: 0; }
+    .product-item { background: #fff; border: 1px solid #eee; padding: 15px; text-align: center; border-radius: 5px; box-shadow: 2px 2px 5px #eee; }
+
+    /* Bài 2: Form */
+    form { display: flex; flex-direction: column; gap: 10px; max-width: 400px; }
+    input[type="text"], input[type="email"], input[type="password"] { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    .error { color: red; font-size: 0.9rem; }
+    .success { color: green; font-weight: bold; }
+
+    /* Bài 3: Countdown Timer */
+    #timer { font-size: 3rem; font-weight: bold; color: #d9534f; text-align: center; }
+    .low-time { animation: blink 1s infinite; color: red; }
+    @keyframes blink { 50% { opacity: 0.5; } }
+
+    /* Modal Alert đơn giản */
+    .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+             background: white; padding: 20px; border: 2px solid #333; z-index: 1000; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+    .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; }
+
+    /* Responsive cho di động */
+    @media (max-width: 600px) {
+      nav { flex-direction: column; text-align: center; }
+      .container { width: 95%; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Đồ án Web cá nhân - Phạm Khắc Luân</h1>
+</header>
+
+<nav>
+  <a href="index.html">Trang chủ</a>
+  <a href="lythuyet.html">Lý thuyết</a>
+  <a href="baitap18.html">Bài 18</a>
+  <a href="baitap19.html">Bài 19</a>
+  <a href="diemdanh.html">Điểm danh</a>
+</nav>
+
+<div class="container">
+
+  <section id="bai1">
+    <h2>Bài 1: Cửa hàng sản phẩm</h2>
+    <input type="text" id="searchInput" class="search-box" placeholder="Nhập tên sản phẩm để tìm..." onkeyup="searchProduct()">
+    <div id="product-list"></div>
+  </section>
+
+  <section id="bai2">
+    <h2>Bài 2: Đăng ký thành viên</h2>
+    <form id="registerForm">
+      <input type="text" id="username" placeholder="Họ và tên" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Mật khẩu (8+ ký tự, có hoa, thường, số)" required>
+      <label><input type="checkbox" id="terms" required> Đồng ý điều khoản</label>
+      <button type="submit" style="background: #333; color: white;">Đăng ký</button>
+      <div id="formMsg"></div>
+    </form>
+  </section>
+
+  <section id="bai3">
+    <h2>Bài 3: Thời gian làm bài còn lại</h2>
+    <div id="timer">10:00</div>
+  </section>
+
+</div>
+
+<div id="overlay" class="overlay"></div>
+<div id="modal" class="modal">
+  <h3>Thông báo</h3>
+  <p>Hết thời gian làm bài!</p>
+  <button onclick="closeModal()">Đóng</button>
+</div>
+
+<script>
+  /* --- LOGIC BÀI 1: TÌM KIẾM --- */
+  const products = [
+    { name: "Laptop Gaming", price: "25.000.000đ" },
+    { name: "Chuột không dây", price: "500.000đ" },
+    { name: "Bàn phím cơ", price: "1.200.000đ" },
+    { name: "Màn hình 4K", price: "8.000.000đ" },
+    { name: "Tai nghe chống ồn", price: "3.500.000đ" }
+  ];
+
+  function renderProducts(data) {
+    const container = document.getElementById("product-list");
+    container.innerHTML = "";
+    if(data.length === 0) {
+      container.innerHTML = "<p class='error'>Không tìm thấy sản phẩm phù hợp.</p>";
+      return;
+    }
+    data.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "product-item";
+      // Chống Injection bằng textContent
+      div.textContent = `${p.name} - ${p.price}`;
+      container.appendChild(div);
+    });
+  }
+
+  function searchProduct() {
+    const term = document.getElementById("searchInput").value.toLowerCase().trim();
+    const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+    renderProducts(filtered);
+  }
+
+  /* --- LOGIC BÀI 2: VALIDATE FORM --- */
+  document.getElementById("registerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    const pass = document.getElementById("password").value;
+    const msg = document.getElementById("formMsg");
+
+    // Regex kiểm tra mật khẩu: 8 ký tự, ít nhất 1 chữ hoa, 1 chữ thường, 1 số
+    const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if (!passRegex.test(pass)) {
+      msg.innerHTML = "<span class='error'>Mật khẩu không đúng định dạng yêu cầu!</span>";
+      return;
+    }
+
+    // Lưu LocalStorage
+    const userData = { name: document.getElementById("username").value, email: email };
+    localStorage.setItem("user_reg", JSON.stringify(userData));
+    
+    msg.innerHTML = "<span class='success'>Đăng ký thành công và đã lưu dữ liệu!</span>";
+    this.reset();
+  });
+
+  /* --- LOGIC BÀI 3: COUNTDOWN --- */
+  let timeLeft = 600; // 10 phút
+  const timerDisplay = document.getElementById("timer");
+
+  const countdown = setInterval(() => {
+    let mins = Math.floor(timeLeft / 60);
+    let secs = timeLeft % 60;
+    
+    timerDisplay.textContent = `${mins < 10 ? '0'+mins : mins}:${secs < 10 ? '0'+secs : secs}`;
+
+    if (timeLeft <= 60) timerDisplay.classList.add("low-time");
+
+    if (timeLeft <= 0) {
+      clearInterval(countdown);
+      document.getElementById("overlay").style.display = "block";
+      document.getElementById("modal").style.display = "block";
+    }
+    timeLeft--;
+  }, 1000);
+
+  function closeModal() {
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("modal").style.display = "none";
+  }
+
+  // Khởi tạo bài 1
+  renderProducts(products);
+</script>
+
+</body>
+</html>
